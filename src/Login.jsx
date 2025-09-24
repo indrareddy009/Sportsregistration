@@ -1,23 +1,29 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { loginUser } from './services/api';
 import './AuthForm.css';
 
-
 function Login() {
-  const [form, setForm] = useState({
-    name: '',
-    password: ''
-  });
-
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Login Data:', form);
+    setLoading(true);
+    try {
+      const data = await loginUser({ username: form.username, password: form.password });
+      // If backend returns token, it's stored by loginUser
+      alert("Login successful");
+      navigate("/SportsPage"); // change to dashboard route if you have one
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data || err.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,16 +60,14 @@ function Login() {
                 className="form-control"
                 required
               />
-            </div><center>
-            <button type="submit" className="btn btn-success w-100" onClick={() => navigate('/SportsPage')}>
-              Login
-            </button></center>
+            </div>
+            <center>
+              <button type="submit" disabled={loading}>{loading ? "Logging in..." : "Login"}</button>
+            </center>
           </form>
-          
-          </div>
         </div>
       </div>
-    
+    </div>
   );
 }
 
